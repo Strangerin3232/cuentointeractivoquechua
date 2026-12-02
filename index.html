@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El guardián del cerro y la brújula de luz — Cuento Interactivo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #1e1714;
+      --paper-cream: #fcf7ee;
+      --paper-warm: #f5ebd9;
+      --terracotta: #b84a27;
+      --terracotta-dark: #8c3317;
+      --inti-gold: #d99326;
+      --inti-glow: #f7c552;
+      --andean-blue: #23394d;
+      --ink-dark: #2c211b;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #362721 0%, #1a1310 100%);
+      color: var(--ink-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-title {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-story {
+      font-family: 'Lora', serif;
+    }
+
+    /* Textura sutil de papel pergamino */
+    .parchment-page {
+      background-color: var(--paper-cream);
+      background-image: 
+        radial-gradient(rgba(217, 147, 38, 0.06) 1px, transparent 0),
+        linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(242, 229, 206, 0.4) 100%);
+      background-size: 24px 24px, 100% 100%;
+      box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.55),
+        inset 0 0 40px rgba(184, 74, 39, 0.07);
+    }
+
+    /* Cenefa geométrica andina (Tokapu / Chakana inspirada) */
+    .andean-border {
+      height: 10px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #b84a27 0px, #b84a27 16px,
+        #d99326 16px, #d99326 32px,
+        #23394d 32px, #23394d 48px,
+        #e8d5b5 48px, #e8d5b5 64px
+      );
+    }
+
+    /* Palabras interactivas en Quechua */
+    .quechua-word {
+      font-weight: 700;
+      color: #9e3818;
+      background: linear-gradient(180deg, rgba(217, 147, 38, 0.14) 0%, rgba(217, 147, 38, 0.28) 100%);
+      border-bottom: 2px dashed #d99326;
+      padding: 1px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      user-select: none;
+    }
+
+    .quechua-word:hover, .quechua-word.active-word {
+      background: linear-gradient(135deg, #d99326 0%, #b84a27 100%);
+      color: #fffdf9;
+      border-bottom-color: transparent;
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 6px 14px rgba(184, 74, 39, 0.32);
+    }
+
+    .quechua-word svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    /* Animaciones suaves de página */
+    @keyframes pageTurnIn {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .page-animate {
+      animation: pageTurnIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Animaciones SVG */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.65; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    @keyframes windFlow {
+      0% { stroke-dashoffset: 120; opacity: 0.2; }
+      50% { opacity: 0.9; }
+      100% { stroke-dashoffset: 0; opacity: 0.2; }
+    }
+    @keyframes wagTail {
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(18deg); }
+    }
+
+    .svg-spin-slow {
+      transform-origin: center;
+      animation: spinSlow 28s linear infinite;
+    }
+    .svg-float {
+      animation: floatGentle 4s ease-in-out infinite;
+    }
+    .svg-glow {
+      transform-origin: center;
+      animation: pulseGlow 3.2s ease-in-out infinite;
+    }
+    .svg-wind {
+      stroke-dasharray: 60 60;
+      animation: windFlow 3.5s linear infinite;
+    }
+    .svg-tail {
+      transform-box: fill-box;
+      transform-origin: bottom left;
+      animation: wagTail 0.7s ease-in-out infinite;
+    }
+
+    /* Barra de ondas de audio */
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 16px; }
+    }
+    .playing-eq span {
+      display: inline-block;
+      width: 3px;
+      background-color: #d99326;
+      border-radius: 999px;
+      animation: eqBar 0.6s ease-in-out infinite;
+    }
+    .playing-eq span:nth-child(2) { animation-delay: 0.15s; }
+    .playing-eq span:nth-child(3) { animation-delay: 0.3s; }
+    .playing-eq span:nth-child(4) { animation-delay: 0.45s; }
+
+    /* Resaltado cálido del párrafo que el narrador está leyendo */
+    .story-paragraph {
+      transition: all 0.35s ease;
+      border-left: 3px solid transparent;
+      padding-left: 0.5rem;
+      border-radius: 0.5rem;
+    }
+
+    .story-paragraph.reading-now {
+      background: linear-gradient(90deg, rgba(217, 147, 38, 0.16) 0%, rgba(255, 255, 255, 0) 100%);
+      border-left-color: #d99326;
+      transform: translateX(4px);
+    }
+
+    /* Scrollbar elegante */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #261d19; }
+    ::-webkit-scrollbar-thumb { background: #8c3317; border-radius: 99px; }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between p-3 sm:p-6 md:p-8">
+
+  <!-- Encabezado Superior / Controles Globales -->
+  <header class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-3 mb-4 text-amber-50/90">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-400 to-orange-700 flex items-center justify-center shadow-lg border border-amber-200/40">
+        <!-- Icono Sol Inti -->
+        <svg class="w-5 h-5 text-amber-950" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <span class="text-xs uppercase tracking-widest text-amber-300/80 block font-semibold">Cuento Interactivo Bilingüe</span>
+        <h1 class="font-title text-sm sm:text-base font-bold text-amber-50">Español • Runa Simi (Quechua)</h1>
+      </div>
+    </div>
+
+    <!-- Indicadores rápidos de páginas (dots) -->
+    <nav aria-label="Navegación rápida de páginas" class="flex items-center gap-1.5 bg-black/35 px-3 py-1.5 rounded-full border border-amber-200/15 backdrop-blur-sm" id="pageDots">
+      <!-- Generado por JS -->
+    </nav>
+
+    <!-- Botón de Índice / Glosario Rápido -->
+    <button onclick="goToPage(6)" class="text-xs sm:text-sm font-medium px-3.5 py-2 rounded-full bg-amber-900/50 hover:bg-amber-800/70 text-amber-100 border border-amber-400/30 transition flex items-center gap-1.5 shadow">
+      <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+      </svg>
+      <span>Glosario Quechua (13)</span>
+    </button>
+  </header>
+
+  <!-- Contenedor Principal del Libro -->
+  <main class="w-full max-w-5xl my-auto">
+    <div id="bookContainer" class="parchment-page rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-amber-900/30 relative">
+      <!-- Cenefa superior andina -->
+      <div class="andean-border w-full"></div>
+
+      <!-- Barra de Herramientas del Narrador y Progreso -->
+      <div class="bg-[#efe2ca]/90 border-b border-amber-900/15 px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Contador de página -->
+        <div class="flex items-center gap-2">
+          <span id="pageBadge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#23394d] text-amber-100 shadow-sm">
+            Portada
+          </span>
+          <span id="pageInstruction" class="hidden xl:inline-block text-xs text-stone-600 italic">
+            Haz clic en las palabras en <strong class="text-[#9e3818]">negrita</strong> para escucharlas en quechua
+          </span>
+        </div>
+
+        <!-- Controles del Narrador de Voz Mejorado -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Selector de voz amigable -->
+          <div class="flex items-center bg-white/80 border border-amber-900/20 rounded-full px-2.5 py-1 shadow-sm" title="Elegir voz del narrador">
+            <svg class="w-3.5 h-3.5 text-[#9e3818] mr-1.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+            </svg>
+            <select id="voiceSelect" onchange="handleVoiceChange()" aria-label="Seleccionar voz del narrador" class="bg-transparent text-xs font-medium text-stone-800 max-w-[130px] sm:max-w-[175px] truncate focus:outline-none cursor-pointer">
+              <option value="">Cargando voces...</option>
+            </select>
+            <button type="button" onclick="previewSelectedVoice()" title="Probar esta voz" class="ml-1.5 text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-[#8c3317] transition">
+              Probar
+            </button>
+          </div>
+
+          <!-- Selector de ritmo / velocidad -->
+          <div class="flex items-center bg-white/80 border border-amber-900/20 rounded-full px-2.5 py-1 shadow-sm" title="Velocidad de lectura">
+            <select id="rateSelect" onchange="handleRateChange()" aria-label="Velocidad del narrador" class="bg-transparent text-xs font-semibold text-stone-700 focus:outline-none cursor-pointer">
+              <option value="0.85">Lento 0.85x</option>
+              <option value="0.96" selected>Natural 0.96x</option>
+              <option value="1.08">Ágil 1.08x</option>
+            </select>
+          </div>
+
+          <div id="audioWave" class="hidden playing-eq items-end h-4 gap-0.5 mx-0.5" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+
+          <button id="btnPlayNarrator" onclick="toggleNarration()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#b84a27] to-[#9c391a] hover:from-[#c9532e] hover:to-[#b84a27] text-white shadow-md transition active:scale-95">
+            <svg id="iconPlay" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="iconPause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            <span id="narratorBtnText">Escuchar narrador</span>
+          </button>
+
+          <button id="btnStopNarrator" onclick="stopAllAudio()" title="Detener narración" class="p-1.5 rounded-full bg-stone-200/90 hover:bg-stone-300 text-stone-700 transition hidden">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de progreso lineal -->
+      <div class="w-full h-1.5 bg-amber-950/10">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-[#d99326] via-[#b84a27] to-[#23394d] transition-all duration-500" style="width: 14.28%"></div>
+      </div>
+
+      <!-- Contenido Dinámico de la Página -->
+      <div id="pageContent" class="p-5 sm:p-8 md:p-10 min-h-[460px] flex flex-col justify-center">
+        <!-- Se inyecta mediante JavaScript -->
+      </div>
+
+      <!-- Pie de Página / Navegación Anterior - Siguiente -->
+      <div class="bg-[#efe2ca]/80 border-t border-amber-900/15 px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
+        <button id="btnPrev" onclick="prevPage()" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-sm bg-white/80 hover:bg-white text-stone-800 border border-stone-300 shadow-sm transition disabled:opacity-40 disabled:pointer-events-none active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/></svg>
+          <span>Anterior</span>
+        </button>
+
+        <div class="text-center">
+          <p id="footerPageNum" class="text-xs sm:text-sm font-semibold text-stone-700">Portada • 1 de 7</p>
+        </div>
+
+        <button id="btnNext" onclick="nextPage()" class="flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-semibold text-sm bg-gradient-to-r from-[#23394d] to-[#192a3a] hover:from-[#2c4760] hover:to-[#23394d] text-amber-50 shadow-md transition active:scale-95">
+          <span id="btnNextLabel">Comenzar lectura</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- Cenefa inferior andina -->
+      <div class="andean-border w-full"></div>
+    </div>
+  </main>
+
+  <!-- Tarjeta Emergente / Tooltip Interactivo de Palabra Quechua -->
+  <div id="quechuaModal" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="pointer-events-auto bg-[#231915]/95 backdrop-blur-md text-amber-50 rounded-2xl p-4 shadow-2xl border-2 border-[#d99326] flex items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <button id="modalReplayBtn" class="mt-0.5 w-11 h-11 rounded-xl bg-gradient-to-br from-[#d99326] to-[#b84a27] flex items-center justify-center text-white shadow-lg flex-shrink-0 hover:scale-105 active:scale-95 transition" title="Volver a escuchar pronunciación">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+          </svg>
+        </button>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h4 id="modalWord" class="font-title text-lg font-bold text-[#f7c552]">Allillanchu</h4>
+            <span id="modalPhonetic" class="text-xs px-2 py-0.5 rounded-md bg-white/10 text-amber-200 font-mono">/a-lli-llán-chu/</span>
+          </div>
+          <p id="modalMeaning" class="text-sm text-amber-50/95 mt-0.5 font-medium">¿Estás bien? / ¿Cómo estás?</p>
+          <p id="modalContext" class="text-xs text-amber-200/70 mt-1 italic">Saludo cordial en Runa Simi (Quechua).</p>
+        </div>
+      </div>
+      <button onclick="closeQuechuaCard()" class="text-amber-200/60 hover:text-white p-1 self-start" aria-label="Cerrar tarjeta">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DICCIONARIO QUECHUA (RUNA SIMI) CON FONÉTICA Y SIGNIFICADOS
+    // =========================================================================
+    const QUECHUA_DICT = {
+      "Allillanchu": {
+        word: "Allillanchu",
+        phonetic: "/a-lli-llán-chu/",
+        speechText: "Allillanchu",
+        meaning: "¿Estás bien? / ¿Cómo estás?",
+        note: "Saludo cordial y cálido en Runa Simi (Quechua)."
+      },
+      "Allillanmi": {
+        word: "Allillanmi",
+        phonetic: "/a-lli-llán-mi/",
+        speechText: "Allillanmi",
+        meaning: "Estoy bien / Todo está bien",
+        note: "Respuesta amable al saludo Allillanchu."
+      },
+      "Imaynataq sutiyki?": {
+        word: "Imaynataq sutiyki?",
+        phonetic: "/i-may-ná-taj su-tíy-ki/",
+        speechText: "¿Imaynátaj sutíyki?",
+        meaning: "¿Cómo te llamas? / ¿Cuál es tu nombre?",
+        note: "Pregunta tradicional para conocer el nombre de alguien."
+      },
+      "Allqu": {
+        word: "Allqu",
+        phonetic: "/áll-jo/",
+        speechText: "Alljo",
+        meaning: "Perro",
+        note: "Compañero fiel en los hogares andinos y costeños."
+      },
+      "Inti": {
+        word: "Inti",
+        phonetic: "/ín-ti/",
+        speechText: "Inti",
+        meaning: "Sol",
+        note: "Deidad y astro central de vida y luz en la cosmovisión andina."
+      },
+      "Apu": {
+        word: "Apu",
+        phonetic: "/á-pu/",
+        speechText: "Apu",
+        meaning: "Espíritu protector de la montaña o cerro",
+        note: "Guardianes sagrados de los cerros y nevados en los Andes."
+      },
+      "Hanaq pacha": {
+        word: "Hanaq pacha",
+        phonetic: "/há-naj pá-cha/",
+        speechText: "Hánaj pacha",
+        meaning: "Mundo de arriba / El cielo",
+        note: "Plano celestial donde habitan el Inti, la Killa y las estrellas."
+      },
+      "Kay pacha": {
+        word: "Kay pacha",
+        phonetic: "/kay pá-cha/",
+        speechText: "Kay pacha",
+        meaning: "Mundo de aquí / La tierra presente",
+        note: "El espacio terrenal donde caminamos y convivimos."
+      },
+      "Kusi": {
+        word: "Kusi",
+        phonetic: "/kú-si/",
+        speechText: "Kusi",
+        meaning: "Alegría / Dicha / Felicidad",
+        note: "Sentimiento luminoso de paz, bienestar y entusiasmo."
+      },
+      "Phaway": {
+        word: "Phaway",
+        phonetic: "/pá-way/",
+        speechText: "Páway",
+        meaning: "¡Corre! / ¡Vuela! / ¡Avanza con impulso!",
+        note: "Expresión de aliento para emprender el camino con valentía."
+      },
+      "Wayra": {
+        word: "Wayra",
+        phonetic: "/wáy-ra/",
+        speechText: "Wayra",
+        meaning: "Viento / Brisa fresca",
+        note: "Elemento sagrado del aire en movimiento."
+      },
+      "Tupananchiskama": {
+        word: "Tupananchiskama",
+        phonetic: "/tu-pa-nan-chis-ká-ma/",
+        speechText: "Tupananchiskama",
+        meaning: "Hasta que nos volvamos a encontrar",
+        note: "Despedida andina que expresa que el vínculo permanece vivo."
+      },
+      "Sulpayki": {
+        word: "Sulpayki",
+        phonetic: "/sul-páy-ki/",
+        speechText: "Sulpáyki",
+        meaning: "Gracias / Te lo agradezco",
+        note: "Expresión profunda de gratitud (también dicho Añay)."
+      }
+    };
+
+    // =========================================================================
+    // 2. ILUSTRACIONES SVG ORIGINALES Y ANIMADAS PARA CADA ESCENA
+    // =========================================================================
+    const ILLUSTRATIONS = {
+      cover: `
+        <svg viewBox="0 0 420 340" class="w-full h-auto rounded-2xl shadow-xl border-2 border-amber-900/20 bg-gradient-to-b from-[#23394d] via-[#4a5d6e] to-[#d99326]" role="img" aria-label="Brújula de piedra tallada con sol y montañas sobre una huaca en Lima">
+          <defs>
+            <radialGradient id="sunHalo" cx="50%" cy="42%" r="45%">
+              <stop offset="0%" stop-color="#fff3b0" stop-opacity="0.95"/>
+              <stop offset="55%" stop-color="#f7c552" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#d99326" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="stoneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#a89f94"/>
+              <stop offset="50%" stop-color="#877e74"/>
+              <stop offset="100%" stop-color="#5e574f"/>
+            </linearGradient>
+          </defs>
+          <!-- Resplandor solar -->
+          <circle cx="210" cy="145" r="145" fill="url(#sunHalo)" class="svg-glow"/>
+          <!-- Cerros andinos al fondo -->
+          <path d="M0 245 L95 140 L175 215 L255 120 L350 210 L420 155 L420 340 L0 340 Z" fill="#3b2d26" opacity="0.65"/>
+          <path d="M0 265 L125 170 L220 245 L315 155 L420 250 L420 340 L0 340 Z" fill="#593c2b" opacity="0.85"/>
+          <!-- Huaca escalonada -->
+          <g fill="#b86b35" stroke="#7c3f18" stroke-width="1.5">
+            <rect x="45" y="275" width="330" height="24" rx="2"/>
+            <rect x="75" y="253" width="270" height="22" rx="2"/>
+            <rect x="105" y="233" width="210" height="20" rx="2"/>
+          </g>
+          <!-- Brújula de piedra tallada flotante -->
+          <g class="svg-float">
+            <circle cx="210" cy="152" r="76" fill="url(#stoneGrad)" stroke="#473f38" stroke-width="4"/>
+            <circle cx="210" cy="152" r="64" fill="none" stroke="#d99326" stroke-width="2" stroke-dasharray="6 4"/>
+            <!-- Montañas talladas dentro de la piedra -->
+            <path d="M158 178 L192 136 L214 162 L234 130 L264 178 Z" fill="#5c534b" stroke="#3d3630" stroke-width="2"/>
+            <!-- Sol Inti tallado -->
+            <g class="svg-spin-slow" style="transform-origin: 210px 124px;">
+              <circle cx="210" cy="124" r="13" fill="#f7c552" stroke="#b84a27" stroke-width="2"/>
+              <path d="M210 103v6M210 139v6M189 124h6M225 124h6M195 109l4 4M221 135l4 4M195 139l4-4M221 109l4-4" stroke="#f7c552" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <!-- Aguja luminosa de la brújula -->
+            <polygon points="210,94 217,152 210,160 203,152" fill="#f7c552"/>
+            <polygon points="210,210 217,152 210,144 203,152" fill="#b84a27"/>
+            <circle cx="210" cy="152" r="6" fill="#fff8e7" stroke="#8c3317" stroke-width="2"/>
+          </g>
+        </svg>
+      `,
+      scene1: `
+        <svg viewBox="0 0 420 320" class="w-full h-auto rounded-2xl shadow-lg border border-amber-900/20 bg-gradient-to-b from-[#6b7b8c] via-[#9aa8b6] to-[#d9ccb8]" role="img" aria-label="Tarde nublada en Lima junto a una huaca antigua, Mateo, su perro Allqu y el viajero con poncho">
+          <!-- Nubes limeñas suaves -->
+          <g fill="#eef2f6" opacity="0.72" class="svg-float">
+            <ellipse cx="95" cy="58" rx="58" ry="20"/>
+            <ellipse cx="135" cy="54" rx="45" ry="18"/>
+            <ellipse cx="315" cy="70" rx="64" ry="22"/>
+            <ellipse cx="275" cy="66" rx="42" ry="16"/>
+          </g>
+          <!-- Silueta de la ciudad moderna lejana -->
+          <g fill="#5b6a79" opacity="0.45">
+            <rect x="25" y="135" width="22" height="75"/>
+            <rect x="52" y="120" width="28" height="90"/>
+            <rect x="85" y="145" width="20" height="65"/>
+            <rect x="330" y="130" width="26" height="80"/>
+            <rect x="362" y="115" width="30" height="95"/>
+          </g>
+          <!-- Huaca antigua de adobe -->
+          <g fill="#c28554" stroke="#8f5b32" stroke-width="1.5">
+            <rect x="115" y="180" width="190" height="22" rx="2"/>
+            <rect x="135" y="160" width="150" height="20" rx="2"/>
+            <rect x="155" y="142" width="110" height="18" rx="2"/>
+          </g>
+          <!-- Césped del parque -->
+          <rect x="0" y="202" width="420" height="118" fill="#6b8e55"/>
+          <path d="M0 245 Q210 225 420 255 L420 320 L0 320 Z" fill="#d8c3a5"/>
+          <!-- Banca del parque -->
+          <g fill="#7c4726" stroke="#4a2813" stroke-width="1.5">
+            <rect x="110" y="232" width="120" height="10" rx="2"/>
+            <rect x="110" y="246" width="120" height="8" rx="2"/>
+            <rect x="120" y="254" width="8" height="24"/>
+            <rect x="212" y="254" width="8" height="24"/>
+          </g>
+          <!-- Mateo sentado -->
+          <circle cx="148" cy="212" r="12" fill="#e0ac8b"/>
+          <path d="M136 208 Q148 195 160 208" fill="#2c211b"/>
+          <rect x="137" y="224" width="22" height="26" rx="6" fill="#2e5a88"/>
+          <!-- Brújula brillante en sus manos -->
+          <circle cx="163" cy="238" r="7" fill="#f7c552" class="svg-glow"/>
+          <!-- Perrito Allqu moviendo la cola -->
+          <g transform="translate(82, 245)">
+            <ellipse cx="18" cy="18" rx="15" ry="10" fill="#a66a3f"/>
+            <circle cx="30" cy="10" r="9" fill="#a66a3f"/>
+            <ellipse cx="27" cy="9" rx="3" ry="6" fill="#6e4223"/>
+            <circle cx="33" cy="8" r="1.5" fill="#1e1714"/>
+            <path d="M4 15 Q-6 5 -2 2" stroke="#a66a3f" stroke-width="4" stroke-linecap="round" fill="none" class="svg-tail"/>
+            <rect x="10" y="25" width="4" height="10" rx="2" fill="#85522f"/>
+            <rect x="22" y="25" width="4" height="10" rx="2" fill="#85522f"/>
+          </g>
+          <!-- Viajero con poncho en tonos tierra -->
+          <g transform="translate(252, 188)">
+            <circle cx="24" cy="18" r="12" fill="#d19a74"/>
+            <path d="M10 14 Q24 4 38 14 Z" fill="#5c3a21"/>
+            <!-- Poncho tejido -->
+            <polygon points="24,30 0,72 48,72" fill="#b84a27" stroke="#6e2912" stroke-width="1.5"/>
+            <line x1="9" y1="56" x2="39" y2="56" stroke="#f7c552" stroke-width="3"/>
+            <line x1="5" y1="64" x2="43" y2="64" stroke="#23394d" stroke-width="3"/>
+            <rect x="15" y="72" width="6" height="18" fill="#3d2e24"/>
+            <rect x="27" y="72" width="6" height="18" fill="#3d2e24"/>
+          </g>
+        </svg>
+      `,
+      scene2: `
+        <svg viewBox="0 0 420 320" class="w-full h-auto rounded-2xl shadow-lg border border-amber-900/20 bg-gradient-to-br from-[#f2e2c4] via-[#e6cda5] to-[#c99e6b]" role="img" aria-label="Conversación amigable entre el viajero con poncho tejido, Mateo y su perro Allqu">
+          <!-- Textura de telar andino de fondo -->
+          <g opacity="0.16" stroke="#8c3317" stroke-width="2" fill="none">
+            <rect x="20" y="20" width="380" height="280" rx="16"/>
+            <path d="M40 45 L60 25 L80 45 L60 65 Z"/>
+            <path d="M340 45 L360 25 L380 45 L360 65 Z"/>
+          </g>
+          <!-- Retrato estilizado del Viajero -->
+          <g transform="translate(65, 65)">
+            <circle cx="65" cy="52" r="28" fill="#d19a74"/>
+            <!-- Chullo / sombrero andino -->
+            <path d="M32 45 Q65 15 98 45 Z" fill="#6e2912"/>
+            <rect x="35" y="42" width="60" height="7" rx="3" fill="#d99326"/>
+            <!-- Ojos amables y sonrisa -->
+            <circle cx="56" cy="52" r="2.5" fill="#2c211b"/>
+            <circle cx="74" cy="52" r="2.5" fill="#2c211b"/>
+            <path d="M58 63 Q65 70 72 63" stroke="#2c211b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <!-- Poncho tejido tonos tierra -->
+            <polygon points="65,80 10,185 120,185" fill="#9c4221" stroke="#5c230e" stroke-width="2"/>
+            <polygon points="65,80 35,185 95,185" fill="#c76b30"/>
+            <path d="M22 162 L108 162" stroke="#f7c552" stroke-width="5" stroke-dasharray="10 6"/>
+          </g>
+          <!-- Mateo sonriendo y Allqu -->
+          <g transform="translate(230, 82)">
+            <circle cx="60" cy="45" r="25" fill="#e0ac8b"/>
+            <path d="M35 42 Q60 16 85 42" fill="#2c211b"/>
+            <circle cx="52" cy="45" r="2.5" fill="#2c211b"/>
+            <circle cx="68" cy="45" r="2.5" fill="#2c211b"/>
+            <path d="M52 55 Q60 63 68 55" stroke="#2c211b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <rect x="34" y="72" width="52" height="75" rx="14" fill="#2e5a88"/>
+          </g>
+          <!-- Allqu alegre en primer plano -->
+          <g transform="translate(185, 195)">
+            <ellipse cx="42" cy="42" rx="30" ry="20" fill="#b37444"/>
+            <circle cx="66" cy="24" r="18" fill="#b37444"/>
+            <ellipse cx="56" cy="24" rx="6" ry="12" fill="#704322"/>
+            <circle cx="72" cy="21" r="2.5" fill="#1e1714"/>
+            <circle cx="81" cy="24" r="3" fill="#1e1714"/>
+            <path d="M14 36 Q-4 14 6 8" stroke="#b37444" stroke-width="7" stroke-linecap="round" fill="none" class="svg-tail"/>
+          </g>
+        </svg>
+      `,
+      scene3: `
+        <svg viewBox="0 0 420 320" class="w-full h-auto rounded-2xl shadow-lg border border-amber-900/20 bg-gradient-to-b from-[#1d3557] via-[#457b9d] to-[#c98a4b]" role="img" aria-label="Cosmovisión andina: Inti el sol, Apu la montaña, Hanaq pacha el cielo y Kay pacha la tierra">
+          <!-- Hanaq Pacha (Cielo superior con estrellas y Sol Inti) -->
+          <g fill="#fff8d6" opacity="0.8">
+            <circle cx="55" cy="42" r="2.5"/>
+            <circle cx="115" cy="28" r="2"/>
+            <circle cx="315" cy="35" r="2.5"/>
+            <circle cx="370" cy="58" r="2"/>
+          </g>
+          <!-- Sol Inti radiante -->
+          <g class="svg-glow">
+            <circle cx="210" cy="72" r="34" fill="#f7c552" opacity="0.35"/>
+            <circle cx="210" cy="72" r="22" fill="#ffd166" stroke="#e07a22" stroke-width="2.5"/>
+          </g>
+          <!-- Apu (Montañas sagradas) -->
+          <path d="M35 225 L145 105 L220 185 L285 95 L385 225 Z" fill="#5c4738" stroke="#3b2c22" stroke-width="2"/>
+          <!-- Cumbres nevadas del Apu -->
+          <path d="M145 105 L122 132 L138 128 L148 138 L166 128 Z" fill="#f8f9fa"/>
+          <path d="M285 95 L260 126 L278 122 L288 134 L308 124 Z" fill="#f8f9fa"/>
+          <!-- Kay Pacha (Tierra fértil que nos sostiene) -->
+          <path d="M0 218 Q210 195 420 218 L420 320 L0 320 Z" fill="#7c5836"/>
+          <path d="M0 245 Q210 225 420 245 L420 320 L0 320 Z" fill="#588157"/>
+          <!-- Etiquetas visuales sutiles en la ilustración -->
+          <text x="210" y="30" text-anchor="middle" fill="#ffd166" font-family="Cinzel, serif" font-size="13" font-weight="bold" letter-spacing="2">HANAQ PACHA • INTI</text>
+          <text x="210" y="172" text-anchor="middle" fill="#fff3d6" font-family="Cinzel, serif" font-size="13" font-weight="bold" letter-spacing="2">APU</text>
+          <text x="210" y="292" text-anchor="middle" fill="#fff8e7" font-family="Cinzel, serif" font-size="13" font-weight="bold" letter-spacing="2">KAY PACHA</text>
+        </svg>
+      `,
+      scene4: `
+        <svg viewBox="0 0 420 320" class="w-full h-auto rounded-2xl shadow-lg border border-amber-900/20 bg-gradient-to-b from-[#4a5d73] via-[#d9a75c] to-[#f5e3b8]" role="img" aria-label="Rayo de sol atravesando las nubes e iluminando la brújula de piedra con alegría Kusi">
+          <!-- Nubes abriéndose -->
+          <g fill="#dce3ea" opacity="0.85">
+            <ellipse cx="85" cy="55" rx="75" ry="26"/>
+            <ellipse cx="335" cy="60" rx="75" ry="26"/>
+          </g>
+          <!-- Rayo de sol dorado atravesando las nubes -->
+          <polygon points="185,0 235,0 295,250 125,250" fill="#ffe169" opacity="0.42" class="svg-glow"/>
+          <polygon points="198,0 222,0 255,240 165,240" fill="#fff3b0" opacity="0.55"/>
+          <!-- Destellos de Kusi (alegría) -->
+          <g fill="#f79d1e" class="svg-float">
+            <circle cx="155" cy="145" r="4"/>
+            <circle cx="268" cy="135" r="5"/>
+            <circle cx="140" cy="195" r="3.5"/>
+            <circle cx="280" cy="190" r="4"/>
+          </g>
+          <!-- Brújula de piedra iluminada en primer plano -->
+          <g transform="translate(210, 215)">
+            <ellipse cx="0" cy="48" rx="78" ry="16" fill="#8c6d46" opacity="0.35"/>
+            <circle cx="0" cy="0" r="56" fill="#9c9286" stroke="#d99326" stroke-width="4"/>
+            <path d="M-34 18 L-10 -14 L6 6 L22 -18 L40 18 Z" fill="#595047"/>
+            <circle cx="0" cy="-22" r="10" fill="#ffd166" class="svg-glow"/>
+            <polygon points="0,-38 5,0 0,6 -5,0" fill="#fff3b0"/>
+            <polygon points="0,38 5,0 0,-6 -5,0" fill="#b84a27"/>
+          </g>
+        </svg>
+      `,
+      scene5: `
+        <svg viewBox="0 0 420 320" class="w-full h-auto rounded-2xl shadow-lg border border-amber-900/20 bg-gradient-to-b from-[#8ecae6] via-[#cbe8f5] to-[#8ab17d]" role="img" aria-label="Mateo corriendo con su perro Allqu por el sendero del parque sintiendo la brisa fresca del Wayra">
+          <!-- Cielo luminoso y sendero del parque -->
+          <path d="M0 190 Q210 165 420 195 L420 320 L0 320 Z" fill="#6a994e"/>
+          <path d="M40 320 Q180 245 390 215 L420 245 Q220 275 130 320 Z" fill="#e6ccb2"/>
+          <!-- Árboles del parque -->
+          <g fill="#386641">
+            <circle cx="65" cy="155" r="32"/>
+            <circle cx="355" cy="145" r="36"/>
+          </g>
+          <rect x="61" y="180" width="8" height="25" fill="#6f4518"/>
+          <rect x="351" y="175" width="8" height="25" fill="#6f4518"/>
+          <!-- Corrientes de brisa fresca (Wayra) -->
+          <g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85">
+            <path d="M40 95 Q130 75 215 98 T380 88" class="svg-wind"/>
+            <path d="M25 128 Q115 110 195 132 T365 120" class="svg-wind" style="animation-delay: 1s;"/>
+            <path d="M65 158 Q145 142 230 160" class="svg-wind" style="animation-delay: 2s;"/>
+          </g>
+          <!-- Mateo corriendo con energía (Phaway) -->
+          <g transform="translate(165, 165)">
+            <circle cx="28" cy="16" r="12" fill="#e0ac8b"/>
+            <path d="M16 13 Q28 2 40 13" fill="#2c211b"/>
+            <rect x="18" y="30" width="20" height="28" rx="6" fill="#2e5a88" transform="rotate(12 28 44)"/>
+            <!-- Piernas en movimiento -->
+            <line x1="22" y1="56" x2="8" y2="78" stroke="#1d3557" stroke-width="6" stroke-linecap="round"/>
+            <line x1="32" y1="56" x2="48" y2="74" stroke="#1d3557" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <!-- Allqu corriendo feliz a su lado -->
+          <g transform="translate(238, 205)">
+            <ellipse cx="22" cy="16" rx="17" ry="10" fill="#a66a3f"/>
+            <circle cx="36" cy="9" r="9" fill="#a66a3f"/>
+            <ellipse cx="30" cy="8" rx="4" ry="7" fill="#6e4223" transform="rotate(-20 30 8)"/>
+            <path d="M5 14 Q-6 4 -2 0" stroke="#a66a3f" stroke-width="4" stroke-linecap="round" fill="none" class="svg-tail"/>
+            <line x1="12" y1="23" x2="4" y2="33" stroke="#85522f" stroke-width="4" stroke-linecap="round"/>
+            <line x1="30" y1="23" x2="40" y2="32" stroke="#85522f" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </svg>
+      `,
+      scene6: `
+        <svg viewBox="0 0 420 320" class="w-full h-auto rounded-2xl shadow-lg border border-amber-900/20 bg-gradient-to-b from-[#2b2d42] via-[#b85d3b] to-[#f4a261]" role="img" aria-label="Atardecer dorado en el horizonte mientras el viajero se despide y Mateo guarda la brújula en su mochila">
+          <!-- Sol ocultándose en el horizonte -->
+          <circle cx="210" cy="185" r="52" fill="#ffd166" opacity="0.85" class="svg-glow"/>
+          <!-- Cerros al atardecer -->
+          <path d="M0 215 L110 155 L210 200 L315 148 L420 205 L420 320 L0 320 Z" fill="#3d2622"/>
+          <!-- Suelo del parque -->
+          <rect x="0" y="220" width="420" height="100" fill="#2b1d19"/>
+          <!-- Viajero mirando el horizonte -->
+          <g transform="translate(275, 152)">
+            <circle cx="20" cy="16" r="11" fill="#d19a74"/>
+            <path d="M7 13 Q20 3 33 13 Z" fill="#5c3a21"/>
+            <polygon points="20,27 0,68 40,68" fill="#b84a27"/>
+            <line x1="6" y1="54" x2="34" y2="54" stroke="#f7c552" stroke-width="3"/>
+            <rect x="13" y="68" width="5" height="16" fill="#1e1714"/>
+            <rect x="23" y="68" width="5" height="16" fill="#1e1714"/>
+          </g>
+          <!-- Mateo con su mochila iluminada por la brújula -->
+          <g transform="translate(115, 162)">
+            <circle cx="24" cy="16" r="11" fill="#e0ac8b"/>
+            <path d="M13 13 Q24 2 35 13" fill="#2c211b"/>
+            <!-- Mochila con destello dorado -->
+            <rect x="8" y="28" width="14" height="24" rx="5" fill="#d99326" stroke="#7c3f18" stroke-width="1.5"/>
+            <circle cx="15" cy="40" r="5" fill="#fff3b0" class="svg-glow"/>
+            <rect x="16" y="28" width="18" height="28" rx="5" fill="#2e5a88"/>
+            <rect x="18" y="56" width="5" height="18" fill="#1d3557"/>
+            <rect x="26" y="56" width="5" height="18" fill="#1d3557"/>
+          </g>
+          <!-- Allqu junto a Mateo -->
+          <g transform="translate(75, 204)">
+            <ellipse cx="16" cy="15" rx="13" ry="9" fill="#a66a3f"/>
+            <circle cx="27" cy="8" r="8" fill="#a66a3f"/>
+            <path d="M4 13 Q-4 5 0 2" stroke="#a66a3f" stroke-width="3.5" stroke-linecap="round" fill="none" class="svg-tail"/>
+          </g>
+        </svg>
+      `
+    };
+
+    // =========================================================================
+    // 3. ESTRUCTURA DEL LIBRO POR PÁGINAS (TEXTO ÍNTEGRO DEL CUENTO)
+    // =========================================================================
+    const STORY_PAGES = [
+      {
+        type: 'cover',
+        badge: 'Portada',
+        title: 'El guardián del cerro y la brújula de luz',
+        subtitle: 'Un cuento interactivo sobre la memoria, la naturaleza y las palabras vivas del quechua en Lima.',
+        narration: 'El guardián del cerro y la brújula de luz. Un cuento interactivo sobre la memoria, la naturaleza y las palabras vivas del quechua en Lima.'
+      },
+      {
+        type: 'story',
+        badge: 'Página 1 de 5',
+        illustration: ILLUSTRATIONS.scene1,
+        paragraphs: [
+          "En una tarde nublada en Lima, Mateo caminaba con su perro por un parque cerca de una huaca antigua, sintiendo que la ciudad avanzaba rápido pero que algo de su historia se quedaba atrás. Al sentarse en una banca, encontró una pequeña brújula de piedra tallada con formas de montaña y sol.",
+          "—{{Allillanchu}}, amigo —dijo una voz serena junto a él.",
+          "Mateo levantó la vista y vio a un viajero que llevaba un poncho tejido con tonos tierra."
+        ]
+      },
+      {
+        type: 'story',
+        badge: 'Página 2 de 5',
+        illustration: ILLUSTRATIONS.scene2,
+        paragraphs: [
+          "—{{Allillanmi}}, pero creo que estoy un poco perdido —respondió Mateo, sonriendo.",
+          "—{{Imaynataq sutiyki?}} —preguntó el viajero.",
+          "—Mateo. Y a mi perro le digo {{Allqu}} —contestó, señalando a su fiel compañero que movía la cola."
+        ]
+      },
+      {
+        type: 'story',
+        badge: 'Página 3 de 5',
+        illustration: ILLUSTRATIONS.scene3,
+        paragraphs: [
+          "El viajero miró la brújula y explicó:",
+          "—Esta pieza guarda el espíritu del {{Inti}} y del {{Apu}}. Cuando miras hacia arriba, ves el {{Hanaq pacha}}; cuando caminas sobre la tierra que nos sostiene, pisas el {{Kay pacha}}."
+        ]
+      },
+      {
+        type: 'story',
+        badge: 'Página 4 de 5',
+        illustration: ILLUSTRATIONS.scene4,
+        paragraphs: [
+          "Mateo observó cómo un rayo de sol atravesaba las nubes y tocaba la piedra. Sentía {{Kusi}} —una alegría tranquila y nueva— al imaginar cómo tantas palabras que antes le parecían lejanas podían hablar de cosas tan cercanas como el cielo, el sol o su propio perro.",
+          "—{{Phaway}}, Mateo —le animó el viajero mientras señalaba el sendero del parque—. No tengas miedo de dar el primer paso."
+        ]
+      },
+      {
+        type: 'story',
+        badge: 'Página 5 de 5',
+        illustration: ILLUSTRATIONS.scene5,
+        paragraphs: [
+          "Mateo corrió un tramo con su perro, sintiendo la brisa fresca del {{Wayra}}. Al volver junto a la banca, el viajero miró el horizonte y dijo:",
+          "—{{Tupananchiskama}}.",
+          "—{{Sulpayki}} por mostrarme este camino —respondió Mateo, guardando la brújula en su mochila con la promesa de compartir lo aprendido con sus amigos."
+        ]
+      },
+      {
+        type: 'glossary',
+        badge: 'Glosario Interactivo',
+        title: 'Palabras en Quechua (Runa Simi)',
+        subtitle: 'Pulsa sobre cualquier tarjeta para escuchar su pronunciación y repasar su significado en la historia.',
+        narration: 'Glosario interactivo de palabras en quechua. Pulsa sobre cualquier tarjeta para escuchar su pronunciación y repasar su significado.'
+      }
+    ];
+
+    // =========================================================================
+    // 4. ESTADO DE LA APLICACIÓN Y MOTOR DE AUDIO EXPRESIVO
+    // =========================================================================
+    let currentPage = 0;
+    let isNarrating = false;
+    let isPaused = false;
+    let availableSpanishVoices = [];
+    let selectedSpanishVoice = null;
+    let baseSpeechRate = 0.96;
+    let narrationQueue = [];
+    let currentSegmentIndex = 0;
+    let segmentPauseTimer = null;
+    let narrationSessionId = 0;
+    let resumeAfterWord = false;
+    let audioCtx = null;
+
+    // Puntuación inteligente de naturalidad para priorizar voces cálidas y neurales
+    function scoreSpanishVoice(voice) {
+      const name = (voice.name || '').toLowerCase();
+      const lang = (voice.lang || '').toLowerCase();
+      let score = 0;
+
+      // Prioridad máxima a voces neurales / naturales / online modernas
+      if (name.includes('natural')) score += 120;
+      if (name.includes('neural')) score += 110;
+      if (name.includes('online')) score += 90;
+      if (name.includes('google')) score += 75;
+
+      // Voces conocidas por su calidez y buena dicción en español
+      const warmNames = ['dalia', 'sabina', 'paulina', 'monica', 'mónica', 'lucia', 'lucía', 'camila', 'paloma', 'elena', 'salome', 'salomé', 'jorge', 'alonso', 'raul', 'raúl', 'tomas', 'tomás', 'andres', 'andrés', 'ximena'];
+      if (warmNames.some(w => name.includes(w))) score += 60;
+
+      // Preferencia regional cercana al español andino/latinoamericano
+      if (lang === 'es-pe') score += 45;
+      else if (lang === 'es-419') score += 40;
+      else if (lang === 'es-mx' || lang === 'es-co' || lang === 'es-cl' || lang === 'es-ar') score += 35;
+      else if (lang === 'es-es') score += 25;
+      else if (lang.startsWith('es')) score += 15;
+
+      // Penalizar voces antiguas o muy sintéticas
+      if (name.includes('espeak') || name.includes('compact') || name.includes('festival')) score -= 100;
+
+      return score;
+    }
+
+    function formatFriendlyVoiceLabel(voice, idx) {
+      let clean = voice.name
+        .replace(/Microsoft\s+/i, '')
+        .replace(/Google\s+/i, '')
+        .replace(/Online\s*\(Natural\)/i, '★ Natural')
+        .replace(/\(Natural\)/i, '★')
+        .replace(/Spanish\s*\(.*?\)/i, '')
+        .replace(/Español\s*\(.*?\)/i, '')
+        .replace(/-\s*Spanish.*/i, '')
+        .replace(/-\s*Español.*/i, '')
+        .trim();
+
+      if (!clean) clean = `Narrador ${idx + 1}`;
+      const region = voice.lang ? voice.lang.split('-')[1]?.toUpperCase() || 'ES' : 'ES';
+      return `${clean} (${region})`;
+    }
+
+    // Cargar y ordenar voces en español de forma asíncrona
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const allVoices = window.speechSynthesis.getVoices();
+      if (!allVoices.length) return;
+
+      const spanish = allVoices
+        .filter(v => (v.lang || '').toLowerCase().startsWith('es'))
+        .sort((a, b) => scoreSpanishVoice(b) - scoreSpanishVoice(a));
+
+      availableSpanishVoices = spanish.length ? spanish : allVoices;
+
+      const voiceSelect = document.getElementById('voiceSelect');
+      if (!voiceSelect) return;
+
+      const previousURI = selectedSpanishVoice?.voiceURI;
+      voiceSelect.innerHTML = availableSpanishVoices
+        .map((v, i) => `<option value="${i}">${formatFriendlyVoiceLabel(v, i)}</option>`)
+        .join('');
+
+      const foundIdx = previousURI
+        ? availableSpanishVoices.findIndex(v => v.voiceURI === previousURI)
+        : 0;
+      const chosenIdx = foundIdx >= 0 ? foundIdx : 0;
+
+      voiceSelect.value = String(chosenIdx);
+      selectedSpanishVoice = availableSpanishVoices[chosenIdx];
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function handleVoiceChange() {
+      const voiceSelect = document.getElementById('voiceSelect');
+      const idx = parseInt(voiceSelect.value, 10);
+      if (!isNaN(idx) && availableSpanishVoices[idx]) {
+        selectedSpanishVoice = availableSpanishVoices[idx];
+        if (isNarrating) {
+          // Reiniciar desde el segmento actual con la nueva voz elegida
+          const resumeIdx = currentSegmentIndex;
+          clearTimeout(segmentPauseTimer);
+          window.speechSynthesis.cancel();
+          narrationSessionId++;
+          speakSegmentAt(resumeIdx, narrationSessionId);
+        }
+      }
+    }
+
+    function handleRateChange() {
+      const rateSelect = document.getElementById('rateSelect');
+      baseSpeechRate = parseFloat(rateSelect.value) || 0.96;
+      if (isNarrating) {
+        const resumeIdx = currentSegmentIndex;
+        clearTimeout(segmentPauseTimer);
+        window.speechSynthesis.cancel();
+        narrationSessionId++;
+        speakSegmentAt(resumeIdx, narrationSessionId);
+      }
+    }
+
+    function previewSelectedVoice() {
+      stopAllAudio();
+      if (!('speechSynthesis' in window)) return;
+      const sample = new SpeechSynthesisUtterance("Allillanchu, amigo. Bienvenido a esta historia.");
+      if (selectedSpanishVoice) sample.voice = selectedSpanishVoice;
+      sample.lang = selectedSpanishVoice?.lang || 'es-PE';
+      sample.rate = baseSpeechRate;
+      sample.pitch = 1.03;
+      window.speechSynthesis.speak(sample);
+    }
+
+    // Pequeño timbre armónico andino usando Web Audio API al tocar una palabra
+    function playSoftAndeanChime() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, now); // Re5 (pentatónica andina)
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.14); // La5
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      } catch (e) {
+        // Ignorar si el navegador bloquea Web Audio antes de interacción
+      }
+    }
+
+    // Preparar texto para una pronunciación cálida y natural (fonética quechua + pausas suaves)
+    function prepareExpressiveText(rawText) {
+      let clean = rawText
+        .replace(/\{\{(.*?)\}\}/g, (_, key) => {
+          return QUECHUA_DICT[key]?.speechText || key;
+        })
+        // Suavizar guiones de diálogo para evitar lecturas bruscas
+        .replace(/^—\s*/g, '')
+        .replace(/\s*—\s*/g, ', ')
+        .trim();
+      return clean;
+    }
+
+    // Construir cola de segmentos expresivos para la página actual
+    function buildPageNarrationQueue(pageData) {
+      if (pageData.type === 'story' && Array.isArray(pageData.paragraphs)) {
+        const segments = [];
+        pageData.paragraphs.forEach((rawPara, pIdx) => {
+          const cleanPara = prepareExpressiveText(rawPara);
+          // Dividir en oraciones manteniendo signos de puntuación finales
+          const sentences = cleanPara.match(/[^.!?]+[.!?]*/g) || [cleanPara];
+          sentences.forEach((sentence, sIdx) => {
+            const trimmed = sentence.trim();
+            if (!trimmed) return;
+            const isDialogue = rawPara.trim().startsWith('—');
+            const isQuestion = trimmed.endsWith('?');
+            const isLastInParagraph = sIdx === sentences.length - 1;
+            segments.push({
+              text: trimmed,
+              paragraphIndex: pIdx,
+              pitch: isQuestion ? 1.08 : (isDialogue ? 1.04 : 1.0),
+              rateMultiplier: isDialogue ? 0.97 : 1.0,
+              pauseAfterMs: isLastInParagraph ? 520 : 260
+            });
+          });
+        });
+        return segments;
+      }
+
+      // Portada o glosario
+      const sentences = pageData.narration.match(/[^.!?]+[.!?]*/g) || [pageData.narration];
+      return sentences
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map(s => ({
+          text: s,
+          paragraphIndex: -1,
+          pitch: 1.02,
+          rateMultiplier: 1.0,
+          pauseAfterMs: 320
+        }));
+    }
+
+    function highlightParagraph(pIdx) {
+      document.querySelectorAll('.story-paragraph').forEach((el, idx) => {
+        if (idx === pIdx) {
+          el.classList.add('reading-now');
+        } else {
+          el.classList.remove('reading-now');
+        }
+      });
+    }
+
+    function clearParagraphHighlights() {
+      document.querySelectorAll('.story-paragraph').forEach(el => el.classList.remove('reading-now'));
+    }
+
+    // Reproducir un segmento específico de la cola narrativa
+    function speakSegmentAt(index, sessionId) {
+      if (sessionId !== narrationSessionId) return;
+      if (index >= narrationQueue.length) {
+        stopAllAudio();
+        return;
+      }
+
+      currentSegmentIndex = index;
+      const seg = narrationQueue[index];
+      highlightParagraph(seg.paragraphIndex);
+
+      const utterance = new SpeechSynthesisUtterance(seg.text);
+      if (selectedSpanishVoice) utterance.voice = selectedSpanishVoice;
+      utterance.lang = selectedSpanishVoice?.lang || 'es-PE';
+      utterance.rate = Math.max(0.75, Math.min(1.25, baseSpeechRate * seg.rateMultiplier));
+      utterance.pitch = seg.pitch;
+
+      utterance.onend = () => {
+        if (sessionId !== narrationSessionId || !isNarrating || isPaused) return;
+        segmentPauseTimer = setTimeout(() => {
+          if (sessionId === narrationSessionId && isNarrating && !isPaused) {
+            speakSegmentAt(index + 1, sessionId);
+          }
+        }, seg.pauseAfterMs);
+      };
+
+      utterance.onerror = (e) => {
+        if (e.error === 'interrupted' || e.error === 'canceled') return;
+        if (sessionId === narrationSessionId && isNarrating && !isPaused) {
+          speakSegmentAt(index + 1, sessionId);
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Reproducir pronunciación de una palabra específica en Quechua
+    function speakQuechuaWord(key, elementBtn = null) {
+      const entry = QUECHUA_DICT[key];
+      if (!entry) return;
+
+      // Si el narrador estaba leyendo, pausarlo limpiamente para reanudarlo después
+      const wasActivelyNarrating = isNarrating && !isPaused;
+      if (wasActivelyNarrating) {
+        resumeAfterWord = true;
+        isPaused = true;
+        clearTimeout(segmentPauseTimer);
+        narrationSessionId++;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        updateNarratorUI('paused');
+      } else {
+        resumeAfterWord = false;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+
+      playSoftAndeanChime();
+
+      // Resaltar visualmente la palabra pulsada
+      document.querySelectorAll('.quechua-word').forEach(el => el.classList.remove('active-word'));
+      if (elementBtn) {
+        elementBtn.classList.add('active-word');
+      }
+
+      // Mostrar tarjeta con significado y fonética
+      showQuechuaCard(entry);
+
+      // Pronunciar claramente usando SpeechSynthesis
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(entry.speechText);
+        if (selectedSpanishVoice) utterance.voice = selectedSpanishVoice;
+        utterance.lang = selectedSpanishVoice?.lang || 'es-PE';
+        utterance.rate = Math.max(0.76, baseSpeechRate * 0.85);
+        utterance.pitch = 1.05;
+        utterance.onend = () => {
+          if (elementBtn) elementBtn.classList.remove('active-word');
+          // Si la narración estaba activa antes de tocar la palabra, reanudar suavemente
+          if (resumeAfterWord && isPaused) {
+            resumeAfterWord = false;
+            segmentPauseTimer = setTimeout(() => {
+              if (isPaused) {
+                isPaused = false;
+                isNarrating = true;
+                updateNarratorUI('playing');
+                narrationSessionId++;
+                speakSegmentAt(currentSegmentIndex, narrationSessionId);
+              }
+            }, 450);
+          }
+        };
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // Control de narración completa de la página actual (Iniciar / Pausar / Reanudar)
+    function toggleNarration() {
+      if (!('speechSynthesis' in window)) return;
+
+      // Si está reproduciendo -> Pausar limpiamente
+      if (isNarrating && !isPaused) {
+        isPaused = true;
+        resumeAfterWord = false;
+        clearTimeout(segmentPauseTimer);
+        narrationSessionId++;
+        window.speechSynthesis.cancel();
+        updateNarratorUI('paused');
+        return;
+      }
+
+      // Si estaba en pausa -> Reanudar desde el segmento actual
+      if (isPaused && narrationQueue.length > 0) {
+        isPaused = false;
+        isNarrating = true;
+        resumeAfterWord = false;
+        updateNarratorUI('playing');
+        narrationSessionId++;
+        speakSegmentAt(currentSegmentIndex, narrationSessionId);
+        return;
+      }
+
+      // Iniciar desde el principio de la página
+      stopAllAudio();
+      const pageData = STORY_PAGES[currentPage];
+      narrationQueue = buildPageNarrationQueue(pageData);
+      currentSegmentIndex = 0;
+      isNarrating = true;
+      isPaused = false;
+      narrationSessionId++;
+      updateNarratorUI('playing');
+      speakSegmentAt(0, narrationSessionId);
+    }
+
+    function stopAllAudio() {
+      clearTimeout(segmentPauseTimer);
+      narrationSessionId++;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      isNarrating = false;
+      isPaused = false;
+      resumeAfterWord = false;
+      currentSegmentIndex = 0;
+      clearParagraphHighlights();
+      updateNarratorUI('stopped');
+    }
+
+    function updateNarratorUI(state) {
+      const btnText = document.getElementById('narratorBtnText');
+      const iconPlay = document.getElementById('iconPlay');
+      const iconPause = document.getElementById('iconPause');
+      const btnStop = document.getElementById('btnStopNarrator');
+      const wave = document.getElementById('audioWave');
+
+      if (state === 'playing') {
+        btnText.textContent = "Pausar narrador";
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        btnStop.classList.remove('hidden');
+        wave.classList.remove('hidden');
+        wave.classList.add('flex');
+      } else if (state === 'paused') {
+        btnText.textContent = "Reanudar lectura";
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        btnStop.classList.remove('hidden');
+        wave.classList.add('hidden');
+        wave.classList.remove('flex');
+      } else {
+        btnText.textContent = "Escuchar narrador";
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        btnStop.classList.add('hidden');
+        wave.classList.add('hidden');
+        wave.classList.remove('flex');
+      }
+    }
+
+    // =========================================================================
+    // 5. TARJETA EMERGENTE (TOOLTIP) DE PALABRA QUECHUA
+    // =========================================================================
+    let modalTimeout = null;
+
+    function showQuechuaCard(entry) {
+      const modal = document.getElementById('quechuaModal');
+      document.getElementById('modalWord').textContent = entry.word;
+      document.getElementById('modalPhonetic').textContent = entry.phonetic;
+      document.getElementById('modalMeaning').textContent = entry.meaning;
+      document.getElementById('modalContext').textContent = entry.note;
+
+      const replayBtn = document.getElementById('modalReplayBtn');
+      replayBtn.onclick = () => speakQuechuaWord(entry.word);
+
+      modal.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      modal.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(modalTimeout);
+      modalTimeout = setTimeout(() => {
+        closeQuechuaCard();
+      }, 6500);
+    }
+
+    function closeQuechuaCard() {
+      const modal = document.getElementById('quechuaModal');
+      modal.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+      modal.classList.remove('opacity-100', 'translate-y-0');
+    }
+
+    // =========================================================================
+    // 6. PARSEADOR DE TEXTO Y RENDERIZADO DE PÁGINAS
+    // =========================================================================
+    function formatParagraphWithQuechua(text) {
+      // Reemplaza {{Palabra}} por un botón interactivo en negrita con icono de audio
+      return text.replace(/\{\{(.*?)\}\}/g, (_, wordKey) => {
+        const safeKey = wordKey.replace(/'/g, "\\'");
+        return `<button type="button" class="quechua-word" onclick="speakQuechuaWord('${safeKey}', this)" title="Escuchar '${wordKey}' en quechua y ver significado"><strong>${wordKey}</strong><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></button>`;
+      });
+    }
+
+    function renderPageDots() {
+      const dotsContainer = document.getElementById('pageDots');
+      dotsContainer.innerHTML = STORY_PAGES.map((p, idx) => {
+        const isActive = idx === currentPage;
+        return `
+          <button
+            onclick="goToPage(${idx})"
+            title="${p.badge}"
+            aria-label="Ir a ${p.badge}"
+            class="h-2.5 rounded-full transition-all duration-300 ${
+              isActive
+                ? 'w-7 bg-[#f7c552] shadow-[0_0_8px_rgba(247,197,82,0.8)]'
+                : 'w-2.5 bg-amber-100/30 hover:bg-amber-100/60'
+            }"
+          ></button>
+        `;
+      }).join('');
+    }
+
+    function renderCurrentPage() {
+      stopAllAudio();
+      closeQuechuaCard();
+
+      const page = STORY_PAGES[currentPage];
+      const container = document.getElementById('pageContent');
+      const badge = document.getElementById('pageBadge');
+      const progressBar = document.getElementById('progressBar');
+      const footerPageNum = document.getElementById('footerPageNum');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnNextLabel = document.getElementById('btnNextLabel');
+
+      // Actualizar indicadores superiores e inferiores
+      badge.textContent = page.badge;
+      const pct = ((currentPage + 1) / STORY_PAGES.length) * 100;
+      progressBar.style.width = `${pct}%`;
+      footerPageNum.textContent = `${page.badge} • ${currentPage + 1} de ${STORY_PAGES.length}`;
+
+      btnPrev.disabled = currentPage === 0;
+      if (currentPage === 0) {
+        btnNextLabel.textContent = "Comenzar lectura";
+        btnNext.classList.remove('opacity-50');
+      } else if (currentPage === STORY_PAGES.length - 1) {
+        btnNextLabel.textContent = "Volver a la portada";
+      } else {
+        btnNextLabel.textContent = "Siguiente";
+      }
+
+      renderPageDots();
+
+      // Renderizar según tipo de página
+      if (page.type === 'cover') {
+        container.innerHTML = `
+          <div class="page-animate grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center">
+            <div class="lg:col-span-6 order-2 lg:order-1 text-center lg:text-left space-y-5">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-800/10 border border-amber-800/20 text-[#8c3317] text-xs font-bold uppercase tracking-wider">
+                <span>✦ Lima • Cosmovisión Andina ✦</span>
+              </div>
+              <h2 class="font-title text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#231915] leading-tight">
+                ${page.title}
+              </h2>
+              <p class="font-story text-base sm:text-lg text-stone-700 italic">
+                ${page.subtitle}
+              </p>
+              <div class="p-4 rounded-2xl bg-[#efe2ca]/70 border border-amber-900/15 text-sm text-stone-700 space-y-1.5">
+                <p class="font-semibold text-[#23394d]">¿Cómo explorar este cuento?</p>
+                <p>• Usa <strong>Escuchar narrador</strong> en cada página para oír la lectura completa.</p>
+                <p>• Haz clic en las palabras en <span class="quechua-word" onclick="speakQuechuaWord('Allillanchu', this)"><strong>Quechua</strong><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></span> para oír su pronunciación y descubrir su significado.</p>
+              </div>
+              <div class="pt-1 flex flex-wrap justify-center lg:justify-start gap-3">
+                <button onclick="nextPage()" class="px-6 py-3 rounded-xl font-bold text-white bg-gradient-to-r from-[#b84a27] to-[#d99326] hover:brightness-105 shadow-lg transition transform hover:-translate-y-0.5">
+                  Abrir el libro →
+                </button>
+              </div>
+            </div>
+            <div class="lg:col-span-6 order-1 lg:order-2">
+              ${ILLUSTRATIONS.cover}
+            </div>
+          </div>
+        `;
+      } else if (page.type === 'story') {
+        const paragraphsHtml = page.paragraphs
+          .map((p, idx) => `<p data-para-idx="${idx}" class="story-paragraph font-story text-lg sm:text-xl leading-relaxed text-[#261c17]">${formatParagraphWithQuechua(p)}</p>`)
+          .join('');
+
+        container.innerHTML = `
+          <div class="page-animate grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-9 items-center">
+            <!-- Ilustración de la escena -->
+            <div class="lg:col-span-6">
+              <div class="relative group">
+                ${page.illustration}
+              </div>
+            </div>
+
+            <!-- Texto narrativo de la página -->
+            <div class="lg:col-span-6 space-y-4 sm:space-y-5 bg-white/45 p-5 sm:p-7 rounded-2xl border border-amber-900/10 shadow-inner">
+              ${paragraphsHtml}
+            </div>
+          </div>
+        `;
+      } else if (page.type === 'glossary') {
+        const cardsHtml = Object.values(QUECHUA_DICT).map(item => {
+          const safeKey = item.word.replace(/'/g, "\\'");
+          return `
+            <button
+              type="button"
+              onclick="speakQuechuaWord('${safeKey}', this)"
+              class="text-left p-4 rounded-2xl bg-white/85 hover:bg-white border border-amber-900/15 hover:border-[#d99326] shadow-sm hover:shadow-md transition-all group flex flex-col justify-between gap-2"
+            >
+              <div class="flex items-center justify-between w-full gap-2">
+                <span class="font-title text-base sm:text-lg font-bold text-[#9e3818] group-hover:text-[#b84a27]">${item.word}</span>
+                <span class="w-8 h-8 rounded-full bg-amber-100 group-hover:bg-[#d99326] text-[#9e3818] group-hover:text-white flex items-center justify-center transition flex-shrink-0">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+                </span>
+              </div>
+              <span class="text-xs font-mono text-stone-500">${item.phonetic}</span>
+              <p class="text-sm font-semibold text-stone-800">${item.meaning}</p>
+              <p class="text-xs text-stone-600 leading-snug">${item.note}</p>
+            </button>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="page-animate space-y-5">
+            <div class="text-center max-w-2xl mx-auto">
+              <h2 class="font-title text-2xl sm:text-3xl font-bold text-[#231915]">${page.title}</h2>
+              <p class="text-sm sm:text-base text-stone-700 mt-1">${page.subtitle}</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 max-h-[420px] overflow-y-auto pr-1">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 7. FUNCIONES DE NAVEGACIÓN Y ATAJOS DE TECLADO
+    // =========================================================================
+    function goToPage(index) {
+      if (index >= 0 && index < STORY_PAGES.length) {
+        currentPage = index;
+        renderCurrentPage();
+      }
+    }
+
+    function nextPage() {
+      if (currentPage < STORY_PAGES.length - 1) {
+        currentPage++;
+      } else {
+        currentPage = 0; // Volver al inicio al terminar
+      }
+      renderCurrentPage();
+    }
+
+    function prevPage() {
+      if (currentPage > 0) {
+        currentPage--;
+        renderCurrentPage();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextPage();
+      if (e.key === 'ArrowLeft') prevPage();
+      if (e.key === 'Escape') closeQuechuaCard();
+    });
+
+    // Inicializar libro al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCurrentPage();
+    });
+  </script>
+</body>
+</html>
